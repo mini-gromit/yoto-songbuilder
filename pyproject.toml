@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yoto-songbuilder"
+version = "0.1.0"
+description = "Personal toolkit for preparing music collections for Yoto Make Your Own cards."
+requires-python = ">=3.11"
+
+[project.scripts]
+yoto-songbuilder = "yoto_songbuilder.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["yoto_songbuilder*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
