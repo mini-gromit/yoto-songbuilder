@@ -125,7 +125,7 @@ def probe_audio(
     stream_tags = stream.get("tags") if isinstance(stream.get("tags"), dict) else {}
 
     metadata = {}
-    for key in ("title", "artist", "album"):
+    for key in ("title", "artist", "album", "track"):
         metadata[key] = _lookup_tag(format_tags, key) or _lookup_tag(stream_tags, key)
 
     return {
@@ -139,4 +139,5 @@ def probe_audio(
         "title": metadata["title"],
         "artist": metadata["artist"],
         "album": metadata["album"],
+        "track": metadata["track"],
     }

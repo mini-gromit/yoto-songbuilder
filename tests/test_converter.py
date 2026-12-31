@@ -44,6 +44,21 @@ def test_metadata_and_filename_cleanup():
     assert build_output_filename(7, 100, {"title": "T", "artist": None, "album": None}) == "007 - T.mp3"
 
 
+def test_resolve_metadata_applies_overrides():
+    entry = {"relative_path": "a/song.flac", "title": "Old", "artist": "Old Artist", "album": "Old Album"}
+    metadata = resolve_metadata(
+        entry,
+        {"title": "New Title", "artist": "New Artist", "album": "New Album", "track": 2},
+    )
+    assert metadata == {
+        "title": "New Title",
+        "artist": "New Artist",
+        "album": "New Album",
+        "track": "2",
+    }
+    assert resolve_metadata(entry) == {"title": "Old", "artist": "Old Artist", "album": "Old Album"}
+
+
 def test_convert_lossless_flac_to_target_mp3(flac_source, tmp_path):
     manifest, entry, root = flac_source
     source = root / entry["relative_path"]
@@ -127,6 +142,21 @@ def test_conversion_failure_leaves_no_output_or_temp_file(flac_source, tmp_path)
             resolve_metadata(entry),
             ffmpeg=str(tmp_path / "missing-ffmpeg.exe"),
         )
+
+    assert not output.exists()
+    assert list(output.parent.glob(".tmp-*")) == []
+
+
+def test_truncated_lossless_source_is_not_silently_promoted(flac_source, tmp_path):
+    manifest, entry, root = flac_source
+    original = root / entry["relative_path"]
+    truncated = tmp_path / "truncated_source.flac"
+    data = original.read_bytes()
+    truncated.write_bytes(data[: max(64, len(data) // 2)])
+    output = tmp_path / "out" / "audio" / "01 - broken.mp3"
+
+    with pytest.raises(ConversionError):
+        convert_track(truncated, output, entry, resolve_metadata(entry))
 
     assert not output.exists()
     assert list(output.parent.glob(".tmp-*")) == []

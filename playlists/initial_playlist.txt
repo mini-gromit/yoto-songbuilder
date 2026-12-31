@@ -1,0 +1,109 @@
+# Yoto initial playlist - 48 tracks (all available tracks except Spooky Scary Skeletons)
+# Spooky Scary Skeletons is reserved for a future seasonal card (see seasonal_future.txt).
+# Format: one source-relative path per line; blank lines and # comments ignored.
+# 35 lossless tracks will be converted to MP3 224 kbps CBR/44.1 kHz/stereo;
+# 13 flagged lossy tracks are copied byte-for-byte with --include-flagged (no re-encoding).
+
+# --- Openers / wake-up / dance ---
+# 01. The Bluey Music Team - Chattermax
+Silicon8858/Bluey Dance Mode! (2023)/05 - Chattermax.flac
+# 02. Katrina and the Waves - Walking on Sunshine
+msk-57af/Katrina and the Waves (1985)/06 Walking on Sunshine.flac
+# 03. Queen - Don't Stop Me Now
+Shemyaza/Greatest Hits I, II & III The Platinum Collection (Compilation) (2000)/0107 - Queen - Don't Stop Me Now.flac
+# 04. Earth, Wind & Fire - September
+reduxvz1224/September/01 - September.flac
+# 05. Michael Jackson - Beat It
+K1llerShake/Thriller [Special Edition]/05 Michael Jackson - Beat It.flac
+# 06. The Jacksons - Blame It on the Boogie
+Wigglytuff/The Jacksons/01 - Blame It on the Boogie.flac
+# 07. Michael Jackson and the Jackson 5 - ABC
+Cynetix/[1983] 18 Greatest Hits/09 - ABC.flac
+# 08. The Jackson Five - I Want You Back [FLAGGED LOSSY: passthrough byte-for-byte]
+Astropa/Time Life Music - The Complete 50s 60's Collection (Bonus tracks) 320k (musicfromrizzo)/The Jackson Five - I Want You Back.mp3
+# 09. Stevie Wonder - Sir Duke
+RayinDublin/Song Review∶ A Greatest Hits Collection/04 Stevie Wonder - Sir Duke.flac
+# 10. Martha Reeves & The Vandellas - Dancing In The Street [FLAGGED LOSSY: passthrough byte-for-byte]
+areaesteban/LISTA DEFINITIVA TODO/03. Martha Reeves & The Vandellas - Dancing In The Street.mp3
+# 11. The Emotions - Best of My Love
+dblbbr/2010 - Pure… Soul/54 The Emotions - Best of My Love.flac
+# 12. Sister Sledge - We Are Family [FLAGGED LOSSY: passthrough byte-for-byte]
+Astropa/70's Top Tracks/We Are Family - Sister Sledge.mp3
+# 13. Jamiroquai - Canned Heat (Radio Edit)
+maciusKlein/1999 - Canned Heat/02 - Canned Heat (Radio Edit).flac
+# 14. Jungle - Let's Go Back
+Peaches_MLG/Let’s Go Back/01 - Let's Go Back.flac
+# 15. GROUPLOVE - Tongue Tied
+Richly0435/GROUPLOVE - Never Trust a Happy Song/02 - Tongue Tied.flac
+# 16. BØRNS - Electric Love
+arsenewengerssoulseekaccount/2015 - Dopamine/03 Electric Love.flac
+
+# --- Pop singalongs / car & kitchen ---
+# 17. Smash Mouth - All Star [FLAGGED LOSSY: passthrough byte-for-byte]
+mtxero/Smash Mouth/14 - Smash Mouth - All Star.mp3
+# 18. Bruno Mars - Treasure [FLAGGED LOSSY: passthrough byte-for-byte]
+jbechog/Unorthodox Jukebox/04 Treasure.mp3
+# 19. Justin Bieber - Baby feat. Ludacris [FLAGGED LOSSY: passthrough byte-for-byte]
+mesself/My Worlds/09 - Baby feat. Ludacris.mp3
+# 20. Taylor Swift - I Knew It, I Knew You - From "Toy Story 5"
+slipperyn00dle/Hot Hits UK/22. Taylor Swift - I Knew It, I Knew You - From Toy Story 5.flac
+# 21. Olivia Dean - Man I Need
+kodama/2025 - The Art of Loving/07 - Man I Need.flac
+# 22. Ella Langley - Choosin' Texas
+sicksart/Dandelion (2026)/Ella Langley - Dandelion - 03 - Choosin' Texas.flac
+# 23. Good Neighbours - Ripple
+nab1605fa37/Blue Sky Mentality (2025)/03 - Ripple.flac
+# 24. half•alive - Sophie's House
+hubberb/Persona (2024)/02 - Sophie's House.flac
+# 25. Peter Bjorn and John - Young Folks
+Quinta0Quintus/Custom-Echoes-2026-49/Peter Bjorn and John - Young Folks.flac
+# 26. The Lumineers - Ophelia [FLAGGED LOSSY: passthrough byte-for-byte]
+jbechog/Cleopatra/02 Ophelia.mp3
+# 27. Rusted Root - Send Me On My Way
+andreas/Cruel Sun (1992)/Rusted Root - Cruel Sun - 02 - Send Me On My Way.flac
+# 28. Vance Joy - Riptide
+x4sa!aCpAILB6&AW/CD 01/Vance Joy - Dream Your Life Away - 04 - Riptide.flac
+# 29. Vance Joy - Saturday Sun
+Wigglytuff/Vance Joy/04 - Saturday Sun.flac
+# 30. Michael Jackson - Rock With You
+nicosp/Michael Jackson - Number Ones (2003) [FLAC - Lossless - CD]/02 - Rock With You.flac
+# 31. Michael Jackson - The Way You Make Me Feel
+maciusKlein/1987 - Bad 25/02 - The Way You Make Me Feel.flac
+
+# --- Warm classics / afternoon ---
+# 32. Jack Johnson - Better Together
+OCT0PUSCRIME/Jack Johnson - Album - 2005 - In Between Dreams/0101 - Better Together.flac
+# 33. Bill Withers - Lovely Day
+floflo_aml/1977 - Menagerie/01 - Lovely Day.flac
+# 34. The Beatles - Here Comes the Sun
+edulonas/[1969] Abbey Road/07 Here Comes the Sun.flac
+# 35. Electric Light Orchestra - Mr. Blue Sky
+zerimunokaze/Out of the Blue/13. Mr. Blue Sky.flac
+# 36. Tears For Fears - Everybody Wants To Rule The World
+Cynetix/[1992] Tears Roll Down Greatest Hits 82-92/02 - Everybody Wants To Rule The World.flac
+# 37. Counting Crows - Mr. Jones
+Wigglytuff/Counting Crows/03 - Mr. Jones.flac
+# 38. Caamp - Lavender Girl
+kronus/Lavender Days (2022)/08 Caamp - Lavender Days [2022] - Lavender Girl.flac
+# 39. The Paper Kites - Bloom
+marveljpm/Bloom (2010)/01 - Bloom - FLAC.flac
+# 40. Thurston Harris, The Sharps - Little Bitty Pretty One [FLAGGED LOSSY: passthrough byte-for-byte]
+Cresting5349/Pure Rock 'N' Roll/02 - Thurston Harris, The Sharps - Little Bitty Pretty One.mp3
+# 41. Unknown Artist - (missing title) [metadata override: Back Pocket / Vulfpeck / Thrill of the Arts / track 2]
+Surname2948/Thrill of the Arts/02 Back Pocket.flac
+
+# --- Calm / wind-down ---
+# 42. Andrew Peterson & Randall Goodgame - God Made Me [FLAGGED LOSSY: passthrough byte-for-byte]
+paulbarkerpt/Andrew Peterson - 2006 - Slugs And Bugs And Lullabies/04 God Made Me.mp3
+# 43. Andrew Peterson & Randall Goodgame - Tractor Tractor [FLAGGED LOSSY: passthrough byte-for-byte]
+paulbarkerpt/Andrew Peterson - 2006 - Slugs And Bugs And Lullabies/09 Tractor Tractor.mp3
+# 44. Andrew Peterson - Settle In, My Child, And Sleep [FLAGGED LOSSY: passthrough byte-for-byte]
+revco/Andrew Peterson - 2006 - Slugs & Bugs & Lullabies [16-44.1-MP3-192]/18_Settle In, My Child, And Sleep.mp3
+# 45. Andrew Peterson - The Lord Bless and Keep You [FLAGGED LOSSY: passthrough byte-for-byte]
+Mustarde/2006 - Slugs & Bugs & Lullabies/Andrew Peterson - Slugs & Bugs & Lullabies - 15 - The Lord Bless and Keep You.mp3
+# 46. Raffi - Baby Beluga
+OCT0PUSCRIME/Raffi - Album - 1980 - Baby Beluga/0101 - Baby Beluga.flac
+# 47. Brandon Engman; Phil Wickham; Angel - Follow The Light
+LuckyLiefey/DAVID (Soundtrack from the Angel) (2025)/07. Brandon Engman - Follow The Light.flac
+# 48. Zoe Levert - GIRL DAD [FLAGGED LOSSY: passthrough byte-for-byte]
+lpma/GIRL DAD - Single/01 GIRL DAD.m4a

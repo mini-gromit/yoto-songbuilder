@@ -94,11 +94,21 @@ compatibility path/config pointing at this folder rather than duplicating skills
 
 ## Current Status
 - Phase 1 inventory: complete (real source: 49 audio files, 35 lossless FLAC,
-  13 MP3, 1 AAC/M4A; 0 duplicates/collisions; all 49 fit 475 MB projection).
-- Phase 2 conversion engine: complete and tested.
-- Phase 3 pilot workflow: implemented and tested; real pilot NOT executed,
-  awaiting approval of the proposed lossless track.
-- Phase 4 playlist preparation: implemented and tested; no explicit user
-  playlist provided yet (source has 49 tracks vs ~70 target; do not invent).
+  13 MP3, 1 AAC/M4A; 0 duplicates/collisions).
+- Phase 2 conversion engine: complete and tested; FFmpeg uses `-xerror` so
+  corrupt/truncated sources fail instead of promoting partial audio.
+- Phase 3 pilot: real conversion succeeded for Rusted Root - Send Me On My Way
+  in `output\pilot\`; source verified unchanged.
+- Phase 4 playlist preparation: initial 48-track playlist prepared and validated
+  in `output\prepared\` from `playlists\initial_playlist.txt` with
+  `--include-flagged` and output-only `playlists\metadata_overrides.json`
+  (Back Pocket -> Vulfpeck / Thrill of the Arts / track 2). Spooky Scary
+  Skeletons is excluded and reserved in `playlists\seasonal_future.txt`.
+  Actual output: 298.875 MB, 2.759 h, 47 MP3 + 1 AAC/M4A; 35 lossless
+  converted, 13 flagged lossy copied byte-for-byte; within 475 MB soft ceiling
+  and official limits. Known source issue: Chattermax FLAC has a decode error
+  near the end; output is valid but 0.647 s shorter than the FLAC header.
 - Phase 5 artwork: validation/association implemented and tested; icon reference
-  inspected read-only (10 PNGs). No real artwork associations done yet.
+  directory read-only. Individual artwork associations intentionally deferred.
+- Remaining acquisition: keep `playlists\additional_21_checklist.md` separate;
+  do not download unauthorized content or invent files.

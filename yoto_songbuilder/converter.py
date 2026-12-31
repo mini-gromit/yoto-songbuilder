@@ -51,17 +51,25 @@ def clean_tag(value: object) -> str | None:
     return text or None
 
 
-def resolve_metadata(entry: dict) -> dict[str, str | None]:
-    """Return cleaned metadata, falling back to a filename-based title."""
-    title = clean_tag(entry.get("title"))
+def resolve_metadata(
+    entry: dict,
+    overrides: dict[str, object] | None = None,
+) -> dict[str, str | None]:
+    """Return cleaned metadata, applying output-only overrides when provided."""
+    overrides = overrides or {}
+    title = clean_tag(overrides.get("title")) or clean_tag(entry.get("title"))
     if not title:
         stem = Path(entry.get("relative_path") or "track").stem
         title = clean_tag(stem.replace("_", " ")) or "Untitled"
-    return {
+    metadata: dict[str, str | None] = {
         "title": title,
-        "artist": clean_tag(entry.get("artist")),
-        "album": clean_tag(entry.get("album")),
+        "artist": clean_tag(overrides.get("artist")) or clean_tag(entry.get("artist")),
+        "album": clean_tag(overrides.get("album")) or clean_tag(entry.get("album")),
     }
+    track = clean_tag(overrides.get("track")) or clean_tag(entry.get("track"))
+    if track:
+        metadata["track"] = track
+    return metadata
 
 
 def sanitize_filename_component(text: object, max_length: int = 80) -> str:
@@ -131,7 +139,7 @@ def validate_mp3_output(
                     f"{expected_duration:.3f}s by more than {tolerance:.3f}s"
                 )
 
-    for key in ("title", "artist", "album"):
+    for key in ("title", "artist", "album", "track"):
         expected = (expected_metadata or {}).get(key)
         if expected:
             actual = probe.get(key)
@@ -187,6 +195,7 @@ def _run_ffmpeg_convert(
         "-y",
         "-nostdin",
         "-hide_banner",
+        "-xerror",
         "-loglevel",
         "error",
         "-i",
@@ -207,7 +216,7 @@ def _run_ffmpeg_convert(
         "-id3v2_version",
         "3",
     ]
-    for key in ("title", "artist", "album"):
+    for key in ("title", "artist", "album", "track"):
         value = metadata.get(key)
         if value:
             command += ["-metadata", f"{key}={value}"]

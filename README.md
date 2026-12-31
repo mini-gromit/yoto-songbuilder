@@ -93,12 +93,25 @@ Options:
 - `--include-flagged`: allow flagged lossy tracks to be copied unchanged (byte-for-byte passthrough; never transcoded).
 - `--force`: explicitly allow replacing existing generated outputs in that output directory (same selection only; different selections require a fresh output directory).
 - `--missing-report PATH`: write a JSON selection/missing-track/duplicate report (including during dry-run); refuses overwrite without `--force`.
+- `--metadata-overrides PATH`: JSON file applying output-only metadata overrides for selected tracks. Format: a JSON object keyed by source-relative path, with any of `title`, `artist`, `album`, `track`. Original source files are never modified. Example:
+
+```json
+{
+  "Surname2948/Thrill of the Arts/02 Back Pocket.flac": {
+    "title": "Back Pocket",
+    "artist": "Vulfpeck",
+    "album": "Thrill of the Arts",
+    "track": 2
+  }
+}
+```
+
 - `--ffmpeg PATH`, `--ffprobe PATH`, `--conversion-timeout SECONDS`, `--probe-timeout SECONDS`.
 
 Preparation behavior:
-- Lossless sources are encoded with FFmpeg/libmp3lame to MP3 224 kbps CBR, 44.1 kHz stereo.
+- Lossless sources are encoded with FFmpeg/libmp3lame to MP3 224 kbps CBR, 44.1 kHz stereo. FFmpeg runs with `-xerror`, so corrupt/truncated sources fail instead of promoting partial audio.
 - Existing lossy sources are copied byte-for-byte without re-encoding; flagged lossy tracks block preparation unless `--include-flagged` is passed.
-- Metadata title/artist/album is cleaned and preserved; missing title falls back to the filename stem.
+- Metadata title/artist/album/track is cleaned and preserved; missing title falls back to the filename stem; `--metadata-overrides` corrections apply to prepared output only.
 - Outputs receive deterministic numbered filenames: `audio\01 - Title - Artist.mp3`.
 - Each output is written to a temporary file, validated with FFprobe (codec, bitrate, sample rate, channels, duration, metadata; copied files also checked by SHA-256), then atomically promoted.
 - Reruns validate and skip already-prepared outputs recorded in `preparation.json`; conflicting user files are never overwritten.
@@ -157,13 +170,20 @@ python -m yoto_songbuilder artwork status
 
 Source: [How to add your own MP3 files to a Yoto card](https://support.yotoplay.com/en_gb/how-to-add-your-own-mp3-files-to-a-yoto-card-rJl2utiQfe) and [How to add custom icons](https://support.yotoplay.com/en_gb/how-to-add-custom-icons-to-your-yoto-cards-B1MhdKjQGg).
 
+## Project Playlist Files
+
+- `playlists\initial_playlist.txt` — finalized ordered initial playlist: **48 tracks** (the 49-track draft minus `Spooky Scary Skeletons`, reserved for a future seasonal card in `playlists\seasonal_future.txt`). Four sections retained; Andrew Peterson tracks remain together in wind-down.
+- `playlists\metadata_overrides.json` — output-only correction for `Back Pocket` (Vulfpeck / Thrill of the Arts / track 2).
+- `playlists\additional_21_checklist.md` — acquisition checklist of 21 proposed additions to reach ~69–70 tracks. No files were downloaded or invented.
+
 ## Status and Remaining Blockers
 
-- **Phase 1 inventory:** complete; manifests generated in `output\manifests\`.
-- **Phase 2 conversion engine:** complete and tested.
-- **Phase 3 pilot:** workflow implemented and tested; real pilot **not executed** pending approval of the proposed lossless track.
-- **Phase 4 playlist preparation:** implemented and tested; **no explicit playlist supplied**. The source currently has 49 audio files versus the ~70-song target; do not invent missing tracks. A playlist listing missing songs will produce a missing-track report.
-- **Phase 5 artwork:** validation/association implemented and tested; reference directory has 10 PNGs (read-only). No real artwork associations performed yet because no prepared playlist exists.
+- **Phase 1 inventory:** complete; manifests generated in `output\manifests\` (49 available source files).
+- **Phase 2 conversion engine:** complete and tested; FFmpeg now uses `-xerror` so source decode errors abort safely.
+- **Phase 3 pilot:** real pilot succeeded for `Rusted Root - Send Me On My Way` in `output\pilot\` (224 kbps CBR, 44.1 kHz stereo, 8,304,173 bytes, metadata preserved, source unchanged).
+- **Phase 4 playlist preparation:** initial **48-track** playlist prepared and validated in `output\prepared\` using `--include-flagged` and `playlists\metadata_overrides.json`. Actual output: **298.875 MB, 2.759 h, 47 MP3 (35 converted lossless + 12 passthrough) + 1 AAC/M4A passthrough**; all 13 lossy outputs byte-identical to sources; all 48 output files decode cleanly and match manifest hashes. Within 475 MB soft ceiling and official Yoto limits. Known source issue: `Chattermax` FLAC has a decode error near the end, so its valid output is 80.712 s vs the 81.36 s FLAC header (0.647 s shorter); replace source if a full-length version is available.
+- **Phase 5 artwork:** validation/association implemented and tested; reference directory has 10 PNGs (read-only). Individual artwork associations intentionally not assigned yet; `artwork set`/`artwork status` are ready for the prepared playlist.
+- **Remaining to ~70:** source currently has 49 files and initial playlist has 48; the separate 21-song acquisition checklist brings the planned total to 69 tracks (~70) once obtained legitimately and re-inventoried.
 
 ## Technology
 

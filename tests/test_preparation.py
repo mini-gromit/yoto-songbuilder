@@ -6,7 +6,11 @@ import pytest
 
 from yoto_songbuilder.hashing import sha256_file
 from yoto_songbuilder.inventory import build_inventory
-from yoto_songbuilder.preparation import prepare_collection, select_entries
+from yoto_songbuilder.preparation import (
+    load_metadata_overrides,
+    prepare_collection,
+    select_entries,
+)
 from yoto_songbuilder.probe import probe_audio
 
 
@@ -301,6 +305,80 @@ def test_prepare_enforces_yoto_limits_before_execution(sample_collection, tmp_pa
     assert any(violation["limit"] == "max_duration" for violation in plan["projection"]["violations"]) or any(
         error["limit"] == "max_track_duration_seconds" for error in plan["preflight_errors"]
     )
+
+
+def test_prepare_metadata_overrides_apply_to_output_only(sample_collection, tmp_path):
+    root, manifest = sample_collection
+    source = root / "artist" / "album_a" / "first.flac"
+    source_before = (source.read_bytes(), source.stat().st_mtime_ns)
+    playlist = _write_playlist(tmp_path, ["artist/album_a/first.flac"])
+    overrides_path = tmp_path / "overrides.json"
+    overrides_path.write_text(
+        json.dumps(
+            {
+                "artist/album_a/first.flac": {
+                    "title": "Corrected Title",
+                    "artist": "Corrected Artist",
+                    "album": "Corrected Album",
+                    "track": 2,
+                },
+                "artist/not-selected.flac": {"title": "Unused"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    overrides = load_metadata_overrides(overrides_path)
+    output_dir = tmp_path / "prepared"
+
+    plan = prepare_collection(
+        manifest,
+        playlist=playlist,
+        output_dir=output_dir,
+        execute=True,
+        metadata_overrides=overrides,
+        metadata_overrides_path=overrides_path,
+    )
+
+    assert plan["ok"] is True
+    assert plan["metadata_overrides"]["applied"] == ["artist/album_a/first.flac"]
+    assert plan["metadata_overrides"]["unused"] == ["artist/not-selected.flac"]
+    assert any("not in selected playlist" in warning for warning in plan["warnings"])
+    item = plan["items"][0]
+    assert item["metadata_override_applied"] is True
+    assert item["title"] == "Corrected Title"
+    assert item["artist"] == "Corrected Artist"
+    assert item["album"] == "Corrected Album"
+    assert item["track"] == "2"
+    assert item["output_file"] == "audio/01 - Corrected Title - Corrected Artist.mp3"
+    probe = probe_audio(output_dir / item["output_file"])
+    assert probe["title"] == "Corrected Title"
+    assert probe["artist"] == "Corrected Artist"
+    assert probe["album"] == "Corrected Album"
+    assert probe["track"] == "2"
+    assert (source.read_bytes(), source.stat().st_mtime_ns) == source_before
+    with (output_dir / "preparation.csv").open("r", encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert rows[0]["track"] == "2"
+    assert rows[0]["title"] == "Corrected Title"
+
+
+def test_load_metadata_overrides_rejects_invalid_files(tmp_path):
+    not_object = tmp_path / "bad1.json"
+    not_object.write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_metadata_overrides(not_object)
+
+    unknown_key = tmp_path / "bad2.json"
+    unknown_key.write_text(
+        json.dumps({"a.flac": {"titel": "typo"}}), encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="unsupported key"):
+        load_metadata_overrides(unknown_key)
+
+    non_object_values = tmp_path / "bad3.json"
+    non_object_values.write_text(json.dumps({"a.flac": "Title"}), encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_metadata_overrides(non_object_values)
 
 
 def test_prepare_track_mode_resolves_single_track_and_missing(sample_collection, tmp_path):

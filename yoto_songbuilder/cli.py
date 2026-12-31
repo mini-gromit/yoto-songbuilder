@@ -25,7 +25,11 @@ from .config import (
 from .converter import ConversionError
 from .inventory import build_inventory, load_manifest, write_manifests
 from .playlist import load_playlist, normalize_playlist_path
-from .preparation import prepare_collection, write_missing_report
+from .preparation import (
+    load_metadata_overrides,
+    prepare_collection,
+    write_missing_report,
+)
 from .projection import project_entries
 
 
@@ -251,6 +255,16 @@ def format_preparation_report(plan: dict) -> str:
     for group in selection.get("duplicate_content", []):
         lines.append("Duplicate source content: " + " <=> ".join(group["paths"]))
 
+    overrides = plan.get("metadata_overrides") or {}
+    if overrides.get("applied"):
+        lines.append(
+            "Metadata overrides applied: " + ", ".join(overrides["applied"])
+        )
+    if overrides.get("unused"):
+        lines.append(
+            "Metadata overrides not in playlist: " + ", ".join(overrides["unused"])
+        )
+
     lines.extend(_format_projection_lines("Selected playlist projection", plan["projection"]))
 
     for item in plan["items"]:
@@ -313,6 +327,13 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
         output_dir = DEFAULT_OUTPUT / "pilot"
     else:
         output_dir = DEFAULT_OUTPUT / "prepared"
+    metadata_overrides = None
+    if args.metadata_overrides:
+        try:
+            metadata_overrides = load_metadata_overrides(args.metadata_overrides)
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            print(f"Error: invalid metadata overrides file: {exc}", file=sys.stderr)
+            return 2
     try:
         plan = prepare_collection(
             manifest,
@@ -328,6 +349,8 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
             conversion_timeout=args.conversion_timeout,
             probe_timeout=args.probe_timeout,
             source_manifest_path=args.manifest,
+            metadata_overrides=metadata_overrides,
+            metadata_overrides_path=args.metadata_overrides,
         )
     except (ConversionError, OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
@@ -617,6 +640,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional path for a JSON missing-track/selection report",
     )
     prepare.add_argument(
+        "--metadata-overrides",
+        default=None,
+        help="Optional JSON file mapping source-relative paths to output-only metadata overrides",
+    )
+    prepare.add_argument(
         "--ffmpeg",
         default="ffmpeg",
         help="Path to ffmpeg executable (default: %(default)s)",
@@ -704,7 +732,20 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _configure_stdio() -> None:
+    """Avoid Windows console encoding crashes on non-cp1252 metadata/paths."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except (ValueError, OSError):
+            pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    _configure_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
     return args.func(args)

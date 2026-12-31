@@ -176,6 +176,72 @@ def test_cli_prepare_dry_run_execute_pilot_and_missing(tmp_path, make_audio, cap
     assert "already exists" in error
 
 
+def test_cli_prepare_metadata_overrides(tmp_path, make_audio, capsys):
+    source, manifest_path = _inventory_fixture(tmp_path, make_audio)
+    playlist = tmp_path / "playlist.txt"
+    playlist.write_text("artist/one.flac\n", encoding="utf-8")
+    overrides = tmp_path / "overrides.json"
+    overrides.write_text(
+        json.dumps(
+            {
+                "artist/one.flac": {
+                    "title": "New Title",
+                    "artist": "New Artist",
+                    "album": "New Album",
+                    "track": 2,
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    output_dir = tmp_path / "prepared"
+
+    code = main(
+        [
+            "prepare",
+            "--manifest",
+            str(manifest_path),
+            "--playlist",
+            str(playlist),
+            "--metadata-overrides",
+            str(overrides),
+            "--output-dir",
+            str(output_dir),
+            "--execute",
+        ]
+    )
+    output = capsys.readouterr().out
+    assert code == 0
+    assert "Metadata overrides applied: artist/one.flac" in output
+    manifest = json.loads((output_dir / "preparation.json").read_text(encoding="utf-8"))
+    item = manifest["items"][0]
+    assert item["title"] == "New Title"
+    assert item["artist"] == "New Artist"
+    assert item["album"] == "New Album"
+    assert item["track"] == "2"
+    assert item["output_file"] == "audio/01 - New Title - New Artist.mp3"
+
+    bad_overrides = tmp_path / "bad_overrides.json"
+    bad_overrides.write_text(json.dumps({"artist/one.flac": {"bad": "x"}}), encoding="utf-8")
+    code = main(
+        [
+            "prepare",
+            "--manifest",
+            str(manifest_path),
+            "--playlist",
+            str(playlist),
+            "--metadata-overrides",
+            str(bad_overrides),
+            "--output-dir",
+            str(tmp_path / "other"),
+            "--dry-run",
+        ]
+    )
+    error = capsys.readouterr().err
+    assert code == 2
+    assert "invalid metadata overrides file" in error
+
+
 def test_cli_project_excludes(tmp_path, make_audio, capsys):
     source, manifest_path = _inventory_fixture(tmp_path, make_audio)
     playlist = tmp_path / "playlist.txt"

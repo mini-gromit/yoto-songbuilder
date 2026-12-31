@@ -15,6 +15,7 @@ from .converter import (
     ConversionError,
     OutputConflictError,
     build_output_filename,
+    clean_tag,
     convert_track,
     resolve_metadata,
     validate_mp3_output,
@@ -46,9 +47,47 @@ PREPARATION_CSV_COLUMNS = [
     "title",
     "artist",
     "album",
+    "track",
     "warnings",
     "error",
 ]
+
+METADATA_OVERRIDE_KEYS = ("title", "artist", "album", "track")
+
+
+def load_metadata_overrides(path: Path | str) -> dict[str, dict[str, str]]:
+    """Load a JSON map of source-relative path -> output-only metadata overrides."""
+    with Path(path).open("r", encoding="utf-8-sig") as handle:
+        data = json.load(handle)
+    if not isinstance(data, dict):
+        raise ValueError("Metadata overrides file must contain a JSON object")
+    overrides: dict[str, dict[str, str]] = {}
+    for raw_path, values in data.items():
+        if not isinstance(values, dict):
+            raise ValueError(f"Metadata override for {raw_path!r} must be an object")
+        unknown = sorted(set(values) - set(METADATA_OVERRIDE_KEYS))
+        if unknown:
+            raise ValueError(
+                f"Metadata override for {raw_path!r} has unsupported key(s): "
+                + ", ".join(unknown)
+            )
+        normalized_path = normalize_playlist_path(str(raw_path))
+        if not normalized_path:
+            raise ValueError("Metadata override path must not be empty")
+        cleaned: dict[str, str] = {}
+        for key in METADATA_OVERRIDE_KEYS:
+            if key not in values:
+                continue
+            value = values[key]
+            if value is not None and not isinstance(value, (str, int, float)):
+                raise ValueError(
+                    f"Metadata override {key} for {raw_path!r} must be a string or number"
+                )
+            cleaned_value = clean_tag(value)
+            if cleaned_value:
+                cleaned[key] = cleaned_value
+        overrides[normalized_path] = cleaned
+    return overrides
 
 
 def _now_iso() -> str:
@@ -194,8 +233,13 @@ def _output_action(entry: dict) -> str:
     return "copy_passthrough"
 
 
-def _item_from_entry(order: int, total: int, entry: dict) -> dict:
-    metadata = resolve_metadata(entry)
+def _item_from_entry(
+    order: int,
+    total: int,
+    entry: dict,
+    metadata_override: dict[str, str] | None = None,
+) -> dict:
+    metadata = resolve_metadata(entry, metadata_override)
     extension = _output_extension(entry)
     filename = build_output_filename(order, total, metadata, extension)
     return {
@@ -213,6 +257,7 @@ def _item_from_entry(order: int, total: int, entry: dict) -> dict:
         "source_duration_seconds": entry.get("duration_seconds"),
         "source_size_bytes": entry.get("size_bytes"),
         "metadata": metadata,
+        "metadata_override_applied": bool(metadata_override),
         "output_file": f"audio/{filename}",
         "output_sha256": None,
         "output_size_bytes": None,
@@ -224,6 +269,7 @@ def _item_from_entry(order: int, total: int, entry: dict) -> dict:
         "title": metadata.get("title"),
         "artist": metadata.get("artist"),
         "album": metadata.get("album"),
+        "track": metadata.get("track"),
         "warnings": list(entry.get("warnings", [])),
         "error": None,
         "validation": {"ok": None, "errors": []},
@@ -271,12 +317,29 @@ def plan_preparation(
     probe_timeout: float = 60.0,
     limits: YotoLimits = YOTO_LIMITS,
     source_manifest_path: Path | str | None = None,
+    metadata_overrides: dict[str, dict[str, str]] | None = None,
+    metadata_overrides_path: Path | str | None = None,
 ) -> dict:
     """Build a non-destructive preflight plan (no files are written)."""
     source_root = Path(manifest["source_root"]).resolve()
     output_root = Path(output_dir).expanduser().resolve()
     errors: list[dict] = []
     warnings: list[str] = []
+    normalized_overrides = {
+        normalize_playlist_path(str(path)).casefold(): dict(values)
+        for path, values in (metadata_overrides or {}).items()
+    }
+    selected_keys = {
+        entry["relative_path"].casefold() for entry in selection.get("selected_entries", [])
+    }
+    applied_overrides = [
+        entry["relative_path"]
+        for entry in selection.get("selected_entries", [])
+        if entry["relative_path"].casefold() in normalized_overrides
+    ]
+    unused_overrides = sorted(
+        path for path in normalized_overrides if path not in selected_keys
+    )
 
     def add_error(message: str, *, limit: str | None = None, relative_path: str | None = None) -> None:
         errors.append(
@@ -344,9 +407,15 @@ def plan_preparation(
     total = len(selected_entries)
     items: list[dict] = []
     seen_outputs: set[str] = set()
+    if unused_overrides:
+        warnings.append(
+            "Metadata override path(s) not in selected playlist: "
+            + ", ".join(unused_overrides)
+        )
 
     for order, entry in enumerate(selected_entries, start=1):
-        item = _item_from_entry(order, total, entry)
+        override = normalized_overrides.get(entry["relative_path"].casefold())
+        item = _item_from_entry(order, total, entry, override)
         items.append(item)
         output_key = item["output_file"].casefold()
         if output_key in seen_outputs:
@@ -463,6 +532,13 @@ def plan_preparation(
         "yoto_limits": limits.to_dict(),
         "include_flagged": include_flagged,
         "force": force,
+        "metadata_overrides": {
+            "path": (
+                str(metadata_overrides_path) if metadata_overrides_path is not None else None
+            ),
+            "applied": applied_overrides,
+            "unused": unused_overrides,
+        },
         "selection": _public_selection(selection),
         "projection": projection,
         "preflight_errors": errors,
@@ -610,7 +686,7 @@ def _write_preparation_manifests(manifest: dict, output_dir: Path) -> tuple[Path
             for column in PREPARATION_CSV_COLUMNS:
                 if column in item and column not in ("metadata",):
                     value = item.get(column)
-                elif column in ("title", "artist", "album"):
+                elif column in ("title", "artist", "album", "track"):
                     value = item.get("metadata", {}).get(column)
                 else:
                     value = item.get(column)
@@ -674,6 +750,8 @@ def prepare_collection(
     probe_timeout: float = 60.0,
     limits: YotoLimits = YOTO_LIMITS,
     source_manifest_path: Path | str | None = None,
+    metadata_overrides: dict[str, dict[str, str]] | None = None,
+    metadata_overrides_path: Path | str | None = None,
 ) -> dict:
     """Plan or execute preparation for a playlist or single track."""
     selection = select_entries(manifest, playlist=playlist, track=track, excludes=excludes)
@@ -687,6 +765,8 @@ def prepare_collection(
         probe_timeout=probe_timeout,
         limits=limits,
         source_manifest_path=source_manifest_path,
+        metadata_overrides=metadata_overrides,
+        metadata_overrides_path=metadata_overrides_path,
     )
     plan["executed"] = False
     plan["manifests"] = None
