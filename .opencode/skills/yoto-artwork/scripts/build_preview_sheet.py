@@ -45,7 +45,7 @@ def build_sheet(
     font_tiny = _font(9)
     font_title = _font(18)
     enlarged = 16 * scale
-    cell_w = enlarged + 28
+    cell_w = max(enlarged + 28, 190)
     cell_h = enlarged + 92
     rows = (len(icon_paths) + cols - 1) // cols
     sheet = Image.new(
@@ -71,9 +71,9 @@ def build_sheet(
             box.alpha_composite(native, (4, 4))
             sheet.alpha_composite(box, (x0 + j * 32, y0 + enlarged + 8))
         label = labels[idx] if labels and idx < len(labels) else path.stem
-        draw.text((x0 + 78, y0 + enlarged + 8), label[:34], font=font_small, fill=(238, 238, 244, 255))
+        draw.text((x0 + 78, y0 + enlarged + 8), label[:30], font=font_small, fill=(238, 238, 244, 255))
         draw.text((x0 + 78, y0 + enlarged + 24), f"{im.width}x{im.height} {im.mode}", font=font_tiny, fill=(175, 180, 195, 255))
-        draw.text((x0 + 78, y0 + enlarged + 38), path.name[:34], font=font_tiny, fill=(150, 155, 170, 255))
+        draw.text((x0 + 78, y0 + enlarged + 38), path.name[:30], font=font_tiny, fill=(150, 155, 170, 255))
     output.parent.mkdir(parents=True, exist_ok=True)
     sheet.convert("RGB").save(output)
     return output

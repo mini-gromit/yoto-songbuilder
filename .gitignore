@@ -1,5 +1,6 @@
 # Generated outputs, manifests, and logs (never commit)
 /output/
+/icons/
 *.log
 logs/
 *.tmp

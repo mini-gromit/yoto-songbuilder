@@ -1,8 +1,16 @@
 # Yoto Artwork Style Guide — "Hearthlight Storybook Pixels"
 
-Project-specific art direction for the 48-track initial playlist. Reusable procedures
+Project-specific art direction for custom/future artwork. Reusable procedures
 live in `.opencode/skills/yoto-artwork/SKILL.md`; permanent project rules live in
 `AGENTS.md`.
+
+> **Current status update:** the 48-track initial playlist uses the user-provided
+> 49-icon sprite sheet in `icons/yoto_49_sprite_sheet_112x112.png` (split into
+> `output/artwork/provided_split/icons/01.png..49.png`, icons 01–48 associated with
+> tracks 01–48, icon 49 reserved for the seasonal Spooky card). The Hearthlight
+> direction below remains the style guide for future additions, seasonal/custom
+> icons, and any AI-generated replacement artwork once an image credential is
+> available.
 
 ## Reference Audit Summary
 

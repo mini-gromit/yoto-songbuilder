@@ -45,8 +45,13 @@ Re-verify before final packaging.
   move, or copy references as final art. Create original interpretations inspired
   by their craft; no copyrighted characters, album covers, artist likenesses, or
   logos.
-- Style direction and palette: `docs/artwork_style_guide.md` and
-  `docs/artwork_palette.json` (Hearthlight 16; no pure black).
+- User-provided artwork in `C:\yoto-songbuilder\icons\` is read-only input too
+  (ignored by Git): the 49-icon sprite sheet is the current source of truth for the
+  initial playlist. Separate it with `split_sprite_sheet.py` into
+  `output\artwork\provided_split\`, validate, and associate through `artwork set`.
+- Style direction and palette for future/custom artwork:
+  `docs/artwork_style_guide.md` and `docs/artwork_palette.json` (Hearthlight 16; no
+  pure black).
 - Reusable procedures: `.opencode/skills/yoto-artwork/SKILL.md` plus helper scripts
   under `.opencode/skills/yoto-artwork/scripts/` (Pillow optional for these scripts;
   core CLI remains standard-library only).
@@ -130,8 +135,14 @@ compatibility path/config pointing at this folder rather than duplicating skills
   `output\artwork\reference_audit\`); style guide/palette/skill created.
   Built-in image generation (`tools.generate_image`, model
   `opencode/muse-image-2.0`) failed with `Invalid credential`, so AI generation is
-  blocked. Provisional hand-authored (non-AI) 16x16 pilot mockups exist in
-  `output\artwork\pilot\` for art-direction approval; no final artwork generated
-  and no artwork associations performed yet.
+  blocked. User then supplied `C:\yoto-songbuilder\icons\` with
+  `yoto_49_sprite_sheet_112x112.png`, `yoto_49_icons_16px.zip`, and a review sheet;
+  the sprite sheet was split 7x7 into 49 verified 16x16 PNGs in
+  `output\artwork\provided_split\icons\`. All 49 pass validation (opaque full-bleed
+  PNGs, 22-24 colors, zero pure-black pixels; warning only: no transparent pixels).
+  Icons 01-48 are associated with prepared tracks 01-48 in
+  `output\prepared\artwork\`; icon 49 is reserved for Spooky Scary Skeletons and
+  not associated. Playlist cover artwork was not supplied and is the only missing
+  artwork target (`artwork status`: 48 associated, missing=['playlist']).
 - Remaining acquisition: keep `playlists\additional_21_checklist.md` separate;
   do not download unauthorized content or invent files.

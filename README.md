@@ -163,7 +163,8 @@ python -m yoto_songbuilder artwork status
 - Reference audit: 10 static PNGs (8 native 16x16; 128/288 px exceptions) and 6 animated 16x16 GIFs (3–9 colors, 6–16 frames, 1.44–2.88 s infinite loops). Catalog and contact sheets: `output\artwork\reference_audit\`.
 - Style guide: `docs\artwork_style_guide.md` — "Hearthlight Storybook Pixels"; shared 16-color palette in `docs\artwork_palette.json`.
 - Reusable skill (OpenCode native discovery path): `.opencode\skills\yoto-artwork\SKILL.md` with optional Pillow helper scripts `pixelize_icon.py` and `build_preview_sheet.py`; prompt pack in `docs\artwork_prompts.md`.
-- Pilot status: built-in image generation failed with `Invalid credential` for model `opencode/muse-image-2.0`; no external paid service was used. Five provisional hand-authored (non-AI) 16x16 mockups and preview sheet are in `output\artwork\pilot\` for art-direction approval only. Final 48-track artwork and playlist cover are not generated yet.
+- Pilot status: built-in image generation failed with `Invalid credential` for model `opencode/muse-image-2.0`; no external paid service was used. Five provisional hand-authored (non-AI) 16x16 mockups and preview sheet remain in `output\artwork\pilot\` for reference only.
+- **User-provided 49-icon sheet (current initial-playlist artwork):** `icons\yoto_49_sprite_sheet_112x112.png` split 7x7 into 49 individual 16x16 PNGs in `output\artwork\provided_split\icons\` (pixel-identical to `icons\yoto_49_icons_16px.zip`). All 49 validate: opaque full-bleed RGB PNGs, 22–24 colors, zero pure-black pixels; only warning is no transparency (full colored backgrounds are intentional). Icons `01`–`48` are associated with prepared tracks `01`–`48` in `output\prepared\artwork\`; icon `49` is reserved for the seasonal `Spooky Scary Skeletons` card and not associated. Playlist cover artwork was not supplied, so `artwork status` reports 48 associated, `missing: ['playlist']`.
 
 ## Uploading the Finished Card
 

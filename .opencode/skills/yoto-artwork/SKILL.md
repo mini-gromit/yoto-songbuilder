@@ -60,7 +60,23 @@ Create/refresh the project style guide (`docs/artwork_style_guide.md`) covering:
   pilots across different themes first and stop for art-direction approval before
   bulk generation. Keep AI source images under `output/artwork/.../source/`.
 
-## 4. Downsampling and Pixel-Grid Cleanup
+## 4. User-Provided Sprite Sheets / Downsampling and Pixel-Grid Cleanup
+
+If the user supplies a ready-made sprite/contact sheet in a regular grid, split it
+read-only first instead of generating replacements:
+
+```powershell
+python .opencode\skills\yoto-artwork\scripts\split_sprite_sheet.py `
+  --input icons\yoto_49_sprite_sheet_112x112.png `
+  --output-dir output\artwork\provided_split\icons `
+  --cols 7 --rows 7 --cell-size 16 --report output\artwork\provided_split\split_report.json
+```
+
+Verify split cells against any supplied individual-icon archive, validate every
+icon, review a labeled preview sheet, and respect any explicit track mapping index.
+Opaque full-bleed icons are valid upload PNGs; record the transparency warning
+rather than altering supplied art unless asked.
+
 
 Use `scripts/pixelize_icon.py` (Pillow) to turn high-res generated source art into
 clean 16x16 RGBA icons on the master palette:
