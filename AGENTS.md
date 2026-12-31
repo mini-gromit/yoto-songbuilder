@@ -10,7 +10,7 @@ Prepare high-quality music collections for Yoto Make Your Own cards.
 - Read-only animated reference: `C:\Users\Noah\Documents\Soulseek Downloads\icons\animated`
 - Working output: `C:\yoto-songbuilder\output\`
   - Inventory manifests: `output\manifests\`
-  - Artwork workspace: `output\artwork\` (reference_audit, pilot, final, reports)
+  - Artwork workspace: `output\artwork\` (provided_split, reports)
   - Pilot output: `output\pilot\`
   - Playlist output: `output\prepared\` (upload-ready audio + manifests + artwork)
 - Final manual upload destination: `C:\Users\Noah\Documents\Yoto-Music`
@@ -41,24 +41,19 @@ Re-verify before final packaging.
   for missing titles.
 
 ## Artwork Policy
-- Reference folders (static and `animated`) are strictly read-only; never modify,
-  move, or copy references as final art. Create original interpretations inspired
-  by their craft; no copyrighted characters, album covers, artist likenesses, or
-  logos.
-- User-provided artwork in `C:\yoto-songbuilder\icons\` is read-only input too
-  (ignored by Git): the 49-icon sprite sheet is the current source of truth for the
-  initial playlist. Separate it with `split_sprite_sheet.py` into
-  `output\artwork\provided_split\`, validate, and associate through `artwork set`.
-- Style direction and palette for future/custom artwork:
-  `docs/artwork_style_guide.md` and `docs/artwork_palette.json` (Hearthlight 16; no
-  pure black).
+- Reference folders (static and `animated`) and user-provided artwork in
+  `C:\yoto-songbuilder\icons\` are strictly read-only; never modify, move, or
+  delete input artwork.
+- AI image generation and icon creation are not part of this project; use existing
+  or user-provided artwork only.
+- The 49-icon sprite sheet is the source of truth for the initial playlist.
+  Separate it with `split_sprite_sheet.py` into `output\artwork\provided_split\`,
+  validate, and associate through `artwork set`.
 - Reusable procedures: `.opencode/skills/yoto-artwork/SKILL.md` plus helper scripts
-  under `.opencode/skills/yoto-artwork/scripts/` (Pillow optional for these scripts;
-  core CLI remains standard-library only).
-- Pilot art direction must be approved before bulk generation; keep generated assets
-  in ignored `output/artwork/` and associate through `artwork set`.
-- Never claim an image was AI-generated if generation failed or was hand-authored;
-  never use external paid services without approval.
+  under `.opencode/skills/yoto-artwork/scripts/` (`split_sprite_sheet.py`,
+  `build_preview_sheet.py`; Pillow optional for these scripts, core CLI remains
+  standard-library only).
+- Keep generated assets/artwork binaries in ignored `output/`; never commit them.
 
 ## Architecture
 - Python package `yoto_songbuilder` with CLI (`python -m yoto_songbuilder`).
@@ -104,7 +99,7 @@ Re-verify before final packaging.
 Project skills live in `.opencode/skills/<skill-id>/SKILL.md`, which is OpenCode's
 native project discovery path. Each skill's ID is its directory name:
 - `audio-preparation` - audio conversion and validation.
-- `yoto-artwork` - artwork discovery and custom 16x16 generation.
+- `yoto-artwork` - artwork validation, sprite-sheet splitting, and association.
 - `testing-and-validation` - tests and regression checks.
 
 Read the relevant skill instructions before performing the matching work.
@@ -130,19 +125,14 @@ compatibility path/config pointing at this folder rather than duplicating skills
   converted, 13 flagged lossy copied byte-for-byte; within 475 MB soft ceiling
   and official limits. Known source issue: Chattermax FLAC has a decode error
   near the end; output is valid but 0.647 s shorter than the FLAC header.
-- Phase 5 artwork: validation/association implemented and tested; reference audit
-  complete (10 static PNGs + 6 animated GIFs; catalog/contact sheets in
-  `output\artwork\reference_audit\`); style guide/palette/skill created.
-  Built-in image generation (`tools.generate_image`, model
-  `opencode/muse-image-2.0`) failed with `Invalid credential`, so AI generation is
-  blocked. User then supplied `C:\yoto-songbuilder\icons\` with
-  `yoto_49_sprite_sheet_112x112.png`, `yoto_49_icons_16px.zip`, and a review sheet;
-  the sprite sheet was split 7x7 into 49 verified 16x16 PNGs in
-  `output\artwork\provided_split\icons\`. All 49 pass validation (opaque full-bleed
-  PNGs, 22-24 colors, zero pure-black pixels; warning only: no transparent pixels).
-  Icons 01-48 are associated with prepared tracks 01-48 in
-  `output\prepared\artwork\`; icon 49 is reserved for Spooky Scary Skeletons and
-  not associated. Playlist cover artwork was not supplied and is the only missing
-  artwork target (`artwork status`: 48 associated, missing=['playlist']).
+- Phase 5 artwork: validation/association implemented and tested; user supplied
+  `C:\yoto-songbuilder\icons\` with `yoto_49_sprite_sheet_112x112.png`,
+  `yoto_49_icons_16px.zip`, and a review sheet. The sprite sheet was split 7x7 into
+  49 verified 16x16 PNGs in `output\artwork\provided_split\icons\`. All 49 pass
+  validation (opaque full-bleed PNGs, 22-24 colors, zero pure-black pixels; warning
+  only: no transparent pixels). Icons 01-48 are associated with prepared tracks
+  01-48 in `output\prepared\artwork\`; icon 49 is reserved for Spooky Scary
+  Skeletons and not associated. Playlist cover artwork was not supplied and is the
+  only missing artwork target (`artwork status`: 48 associated, missing=['playlist']).
 - Remaining acquisition: keep `playlists\additional_21_checklist.md` separate;
   do not download unauthorized content or invent files.

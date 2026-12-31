@@ -2,7 +2,7 @@
 
 A personal music preparation toolkit for creating a high-quality **Yoto Make Your Own (MYO) music card**.
 
-The goal is to build a curated music collection for offline listening on the Yoto Mini, with consistent audio quality and custom 16x16 pixel artwork for each track.
+The goal is to build a curated music collection for offline listening on the Yoto Mini, with consistent audio quality and 16x16 pixel artwork for each track.
 
 ## Project Goals
 
@@ -158,13 +158,13 @@ python -m yoto_songbuilder artwork status
 
 `artwork set` validates the file, copies it into `output\prepared\artwork\`, and records source/license/validation in `artwork.json` and `artwork.csv`. Existing associations are not overwritten without `--force`. Artwork binaries and all outputs are gitignored.
 
-### Custom artwork direction (in progress)
+### User-provided artwork workflow
 
-- Reference audit: 10 static PNGs (8 native 16x16; 128/288 px exceptions) and 6 animated 16x16 GIFs (3–9 colors, 6–16 frames, 1.44–2.88 s infinite loops). Catalog and contact sheets: `output\artwork\reference_audit\`.
-- Style guide: `docs\artwork_style_guide.md` — "Hearthlight Storybook Pixels"; shared 16-color palette in `docs\artwork_palette.json`.
-- Reusable skill (OpenCode native discovery path): `.opencode\skills\yoto-artwork\SKILL.md` with optional Pillow helper scripts `pixelize_icon.py` and `build_preview_sheet.py`; prompt pack in `docs\artwork_prompts.md`.
-- Pilot status: built-in image generation failed with `Invalid credential` for model `opencode/muse-image-2.0`; no external paid service was used. Five provisional hand-authored (non-AI) 16x16 mockups and preview sheet remain in `output\artwork\pilot\` for reference only.
-- **User-provided 49-icon sheet (current initial-playlist artwork):** `icons\yoto_49_sprite_sheet_112x112.png` split 7x7 into 49 individual 16x16 PNGs in `output\artwork\provided_split\icons\` (pixel-identical to `icons\yoto_49_icons_16px.zip`). All 49 validate: opaque full-bleed RGB PNGs, 22–24 colors, zero pure-black pixels; only warning is no transparency (full colored backgrounds are intentional). Icons `01`–`48` are associated with prepared tracks `01`–`48` in `output\prepared\artwork\`; icon `49` is reserved for the seasonal `Spooky Scary Skeletons` card and not associated. Playlist cover artwork was not supplied, so `artwork status` reports 48 associated, `missing: ['playlist']`.
+- User-provided 49-icon sheet: `icons\yoto_49_sprite_sheet_112x112.png` split 7x7 into 49 individual 16x16 PNGs in `output\artwork\provided_split\icons\` (pixel-identical to `icons\yoto_49_icons_16px.zip`).
+- Split/preview helpers (optional Pillow scripts under `.opencode\skills\yoto-artwork\scripts\`): `split_sprite_sheet.py` and `build_preview_sheet.py`; procedures documented in `.opencode\skills\yoto-artwork\SKILL.md`.
+- All 49 icons validate: opaque full-bleed RGB PNGs, 22–24 colors, zero pure-black pixels; only warning is no transparency (full colored backgrounds are intentional).
+- Icons `01`–`48` are associated with prepared tracks `01`–`48` in `output\prepared\artwork\`; icon `49` is reserved for the seasonal `Spooky Scary Skeletons` card and not associated. Playlist cover artwork was not supplied, so `artwork status` reports 48 associated, `missing: ['playlist']`.
+- AI image generation/icon creation is not part of this project.
 
 ## Uploading the Finished Card
 
@@ -190,7 +190,7 @@ Source: [How to add your own MP3 files to a Yoto card](https://support.yotoplay.
 - **Phase 2 conversion engine:** complete and tested; FFmpeg now uses `-xerror` so source decode errors abort safely.
 - **Phase 3 pilot:** real pilot succeeded for `Rusted Root - Send Me On My Way` in `output\pilot\` (224 kbps CBR, 44.1 kHz stereo, 8,304,173 bytes, metadata preserved, source unchanged).
 - **Phase 4 playlist preparation:** initial **48-track** playlist prepared and validated in `output\prepared\` using `--include-flagged` and `playlists\metadata_overrides.json`. Actual output: **298.875 MB, 2.759 h, 47 MP3 (35 converted lossless + 12 passthrough) + 1 AAC/M4A passthrough**; all 13 lossy outputs byte-identical to sources; all 48 output files decode cleanly and match manifest hashes. Within 475 MB soft ceiling and official Yoto limits. Known source issue: `Chattermax` FLAC has a decode error near the end, so its valid output is 80.712 s vs the 81.36 s FLAC header (0.647 s shorter); replace source if a full-length version is available.
-- **Phase 5 artwork:** validation/association implemented and tested; reference directory has 10 PNGs (read-only). Individual artwork associations intentionally not assigned yet; `artwork set`/`artwork status` are ready for the prepared playlist.
+- **Phase 5 artwork:** validation/association implemented and tested; user-provided 49-icon sprite sheet split and validated; icons `01`–`48` associated with prepared tracks `01`–`48`; icon `49` reserved for the seasonal card. Playlist cover artwork remains unassigned (not supplied).
 - **Remaining to ~70:** source currently has 49 files and initial playlist has 48; the separate 21-song acquisition checklist brings the planned total to 69 tracks (~70) once obtained legitimately and re-inventoried.
 
 ## Technology
