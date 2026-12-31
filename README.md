@@ -158,6 +158,13 @@ python -m yoto_songbuilder artwork status
 
 `artwork set` validates the file, copies it into `output\prepared\artwork\`, and records source/license/validation in `artwork.json` and `artwork.csv`. Existing associations are not overwritten without `--force`. Artwork binaries and all outputs are gitignored.
 
+### Custom artwork direction (in progress)
+
+- Reference audit: 10 static PNGs (8 native 16x16; 128/288 px exceptions) and 6 animated 16x16 GIFs (3–9 colors, 6–16 frames, 1.44–2.88 s infinite loops). Catalog and contact sheets: `output\artwork\reference_audit\`.
+- Style guide: `docs\artwork_style_guide.md` — "Hearthlight Storybook Pixels"; shared 16-color palette in `docs\artwork_palette.json`.
+- Reusable skill (OpenCode native discovery path): `.opencode\skills\yoto-artwork\SKILL.md` with optional Pillow helper scripts `pixelize_icon.py` and `build_preview_sheet.py`; prompt pack in `docs\artwork_prompts.md`.
+- Pilot status: built-in image generation failed with `Invalid credential` for model `opencode/muse-image-2.0`; no external paid service was used. Five provisional hand-authored (non-AI) 16x16 mockups and preview sheet are in `output\artwork\pilot\` for art-direction approval only. Final 48-track artwork and playlist cover are not generated yet.
+
 ## Uploading the Finished Card
 
 1. Run `artwork status` until it reports `complete=YES`.

@@ -7,8 +7,10 @@ Prepare high-quality music collections for Yoto Make Your Own cards.
 - Repository: `C:\yoto-songbuilder`
 - Read-only source: `C:\Users\Noah\Documents\Soulseek Downloads\complete`
 - Read-only icon reference: `C:\Users\Noah\Documents\Soulseek Downloads\icons`
+- Read-only animated reference: `C:\Users\Noah\Documents\Soulseek Downloads\icons\animated`
 - Working output: `C:\yoto-songbuilder\output\`
   - Inventory manifests: `output\manifests\`
+  - Artwork workspace: `output\artwork\` (reference_audit, pilot, final, reports)
   - Pilot output: `output\pilot\`
   - Playlist output: `output\prepared\` (upload-ready audio + manifests + artwork)
 - Final manual upload destination: `C:\Users\Noah\Documents\Yoto-Music`
@@ -38,6 +40,21 @@ Re-verify before final packaging.
 - Preserve/normalize title, artist, and album metadata; fall back to filename
   for missing titles.
 
+## Artwork Policy
+- Reference folders (static and `animated`) are strictly read-only; never modify,
+  move, or copy references as final art. Create original interpretations inspired
+  by their craft; no copyrighted characters, album covers, artist likenesses, or
+  logos.
+- Style direction and palette: `docs/artwork_style_guide.md` and
+  `docs/artwork_palette.json` (Hearthlight 16; no pure black).
+- Reusable procedures: `.opencode/skills/yoto-artwork/SKILL.md` plus helper scripts
+  under `.opencode/skills/yoto-artwork/scripts/` (Pillow optional for these scripts;
+  core CLI remains standard-library only).
+- Pilot art direction must be approved before bulk generation; keep generated assets
+  in ignored `output/artwork/` and associate through `artwork set`.
+- Never claim an image was AI-generated if generation failed or was hand-authored;
+  never use external paid services without approval.
+
 ## Architecture
 - Python package `yoto_songbuilder` with CLI (`python -m yoto_songbuilder`).
 - `discovery.py`/`probe.py`/`inventory.py`: read-only inventory and manifests.
@@ -46,7 +63,7 @@ Re-verify before final packaging.
 - `preparation.py`: playlist selection, preflight, safe retries, manifests.
 - `artwork.py`: artwork validation and association manifests.
 - `cli.py`: `inventory`, `project`, `prepare`, `artwork` commands.
-- FFmpeg/FFprobe external tools; Python standard library and Pytest only.
+- FFmpeg/FFprobe external tools; Python standard library and Pytest only for core.
 
 ## Mandatory Safety
 - Original downloads and icon reference files are read-only.
@@ -108,7 +125,13 @@ compatibility path/config pointing at this folder rather than duplicating skills
   converted, 13 flagged lossy copied byte-for-byte; within 475 MB soft ceiling
   and official limits. Known source issue: Chattermax FLAC has a decode error
   near the end; output is valid but 0.647 s shorter than the FLAC header.
-- Phase 5 artwork: validation/association implemented and tested; icon reference
-  directory read-only. Individual artwork associations intentionally deferred.
+- Phase 5 artwork: validation/association implemented and tested; reference audit
+  complete (10 static PNGs + 6 animated GIFs; catalog/contact sheets in
+  `output\artwork\reference_audit\`); style guide/palette/skill created.
+  Built-in image generation (`tools.generate_image`, model
+  `opencode/muse-image-2.0`) failed with `Invalid credential`, so AI generation is
+  blocked. Provisional hand-authored (non-AI) 16x16 pilot mockups exist in
+  `output\artwork\pilot\` for art-direction approval; no final artwork generated
+  and no artwork associations performed yet.
 - Remaining acquisition: keep `playlists\additional_21_checklist.md` separate;
   do not download unauthorized content or invent files.
