@@ -32,13 +32,6 @@ description: Create and execute unit, integration, and regression tests for the 
 - Interrupted jobs.
 - Safe reruns.
 
-## Artwork tests
-- Image dimensions.
-- Transparency.
-- Invalid image rejection.
-- Missing artwork handling.
-- Manifest correctness.
-
 ## Completion criteria
 - Relevant tests pass.
 - Failures are explained.

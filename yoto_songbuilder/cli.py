@@ -8,15 +8,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .artwork import (
-    ArtworkError,
-    SUPPORTED_EXTENSIONS,
-    artwork_status,
-    set_artwork,
-    validate_artwork,
-)
 from .config import (
-    DEFAULT_ICON_REFERENCE,
     DEFAULT_MANIFEST_DIR,
     DEFAULT_OUTPUT,
     DEFAULT_SOURCE,
@@ -370,137 +362,10 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_artwork_validate(args: argparse.Namespace) -> int:
-    validation = validate_artwork(args.image)
-    if args.json:
-        print(json.dumps(validation, indent=2))
-    else:
-        print(
-            f"Artwork: {validation['path']} "
-            f"({validation.get('format') or 'unknown'}, "
-            f"{validation.get('width')}x{validation.get('height')})"
-        )
-        print(f"Valid: {'YES' if validation['ok'] else 'NO'}")
-        for error in validation["errors"]:
-            print(f"  ERROR: {error}")
-        for warning in validation["warnings"]:
-            print(f"  WARNING: {warning}")
-    return 0 if validation["ok"] else 1
-
-
-def _reference_icons(reference_dir: Path) -> list[dict]:
-    if not reference_dir.is_dir():
-        raise FileNotFoundError(f"Icon reference directory does not exist: {reference_dir}")
-    results = []
-    for path in sorted(reference_dir.rglob("*")):
-        if path.is_file() and path.suffix.casefold() in SUPPORTED_EXTENSIONS:
-            validation = validate_artwork(path)
-            results.append(
-                {
-                    "file": str(path),
-                    "name": path.name,
-                    "validation": validation,
-                }
-            )
-    return results
-
-
-def _cmd_artwork_reference(args: argparse.Namespace) -> int:
-    reference_dir = Path(args.reference_dir).expanduser()
-    try:
-        icons = _reference_icons(reference_dir)
-    except OSError as exc:
-        print(f"Error: {exc}", file=sys.stderr)
-        return 2
-    if args.json:
-        print(json.dumps({"reference_dir": str(reference_dir), "icons": icons}, indent=2))
-    else:
-        print(f"Reference icons (read-only): {reference_dir}")
-        print(f"Found {len(icons)} supported image(s)")
-        for icon in icons:
-            validation = icon["validation"]
-            warnings = "; ".join(validation["warnings"])
-            print(
-                f"  {icon['name']}: {validation.get('format')} "
-                f"{validation.get('width')}x{validation.get('height')} "
-                f"transparent={validation.get('has_transparency')} "
-                f"valid={'YES' if validation['ok'] else 'NO'}"
-                + (f" | warnings: {warnings}" if warnings else "")
-            )
-    return 0
-
-
-def _resolve_artwork_image(image_value: str, reference_dir: Path) -> Path:
-    image = Path(image_value).expanduser()
-    if image.exists() or image.is_absolute():
-        return image
-    candidate = reference_dir / image
-    if candidate.exists():
-        return candidate
-    return image
-
-
-def _cmd_artwork_set(args: argparse.Namespace) -> int:
-    prepared_dir = Path(args.prepared_dir) if args.prepared_dir else DEFAULT_OUTPUT / "prepared"
-    reference_dir = Path(args.reference_dir).expanduser()
-    image = _resolve_artwork_image(args.image, reference_dir)
-    try:
-        entry = set_artwork(
-            prepared_dir,
-            image,
-            playlist=args.playlist,
-            track=args.track,
-            source=args.source,
-            license=args.license,
-            force=args.force,
-        )
-    except (ArtworkError, FileExistsError, OSError) as exc:
-        print(f"Error: {exc}", file=sys.stderr)
-        return 2
-    validation = entry["validation"]
-    print(
-        f"Artwork associated: {entry['target_id']} -> {entry['artwork_file']} "
-        f"(source={entry['source']}, license={entry['license']})"
-    )
-    if validation.get("warnings"):
-        for warning in validation["warnings"]:
-            print(f"  WARNING: {warning}")
-    return 0
-
-
-def _cmd_artwork_status(args: argparse.Namespace) -> int:
-    prepared_dir = Path(args.prepared_dir) if args.prepared_dir else DEFAULT_OUTPUT / "prepared"
-    try:
-        status = artwork_status(prepared_dir)
-    except (ArtworkError, OSError) as exc:
-        print(f"Error: {exc}", file=sys.stderr)
-        return 2
-    if args.json:
-        print(json.dumps(status, indent=2))
-    else:
-        print(f"Prepared collection: {status['prepared_dir']}")
-        print(
-            f"Artwork associated: {status['associated_count']}/{status['required']} "
-            f"(complete={'YES' if status['complete'] else 'NO'})"
-        )
-        for record in status["records"]:
-            label = record["title"] or record["target_id"]
-            order = f"{record['track_order']:02d}." if record["track_order"] else "-"
-            line = f"  {order} [{record['state']}] {label}"
-            if record.get("artwork_file"):
-                line += f" -> {record['artwork_file']}"
-            print(line)
-            for warning in record.get("warnings", []):
-                print(f"      WARNING: {warning}")
-            for error in record.get("errors", []):
-                print(f"      ERROR: {error}")
-    return 0 if status["complete"] else 1
-
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="yoto-songbuilder",
-        description="Read-only inventory, preparation, artwork, and Yoto MYO planning toolkit.",
+        description="Read-only inventory, preparation, and Yoto MYO planning toolkit.",
     )
     parser.add_argument(
         "--version",
@@ -667,67 +532,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="FFprobe timeout in seconds per file (default: %(default)s)",
     )
     prepare.set_defaults(func=_cmd_prepare)
-
-    artwork = subparsers.add_parser(
-        "artwork",
-        help="Validate and associate 16x16 Yoto artwork with a prepared collection.",
-    )
-    artwork_sub = artwork.add_subparsers(dest="artwork_command", required=True)
-
-    validate = artwork_sub.add_parser("validate", help="Validate one artwork image.")
-    validate.add_argument("image")
-    validate.add_argument("--json", action="store_true")
-    validate.set_defaults(func=_cmd_artwork_validate)
-
-    reference = artwork_sub.add_parser(
-        "reference",
-        help="Read-only inspection of the icon reference directory.",
-    )
-    reference.add_argument(
-        "--reference-dir",
-        default=str(DEFAULT_ICON_REFERENCE),
-        help="Read-only icon reference directory (default: %(default)s)",
-    )
-    reference.add_argument("--json", action="store_true")
-    reference.set_defaults(func=_cmd_artwork_reference)
-
-    set_cmd = artwork_sub.add_parser(
-        "set",
-        help="Copy validated user-provided artwork into a prepared collection and record it.",
-    )
-    target = set_cmd.add_mutually_exclusive_group(required=True)
-    target.add_argument("--playlist", action="store_true", help="Associate playlist artwork")
-    target.add_argument(
-        "--track",
-        help="Track order number (1-based) or source-relative path in the prepared playlist",
-    )
-    set_cmd.add_argument("--image", required=True, help="Artwork image path or filename in reference dir")
-    set_cmd.add_argument(
-        "--prepared-dir",
-        default=str(DEFAULT_OUTPUT / "prepared"),
-        help="Prepared collection directory (default: %(default)s)",
-    )
-    set_cmd.add_argument(
-        "--reference-dir",
-        default=str(DEFAULT_ICON_REFERENCE),
-        help="Read-only icon reference directory used for bare filenames (default: %(default)s)",
-    )
-    set_cmd.add_argument("--source", default="user-provided", help="Artwork source note")
-    set_cmd.add_argument("--license", default="unspecified", help="Artwork license note")
-    set_cmd.add_argument("--force", action="store_true", help="Replace an existing association")
-    set_cmd.set_defaults(func=_cmd_artwork_set)
-
-    status = artwork_sub.add_parser(
-        "status",
-        help="Report artwork coverage for a prepared collection.",
-    )
-    status.add_argument(
-        "--prepared-dir",
-        default=str(DEFAULT_OUTPUT / "prepared"),
-        help="Prepared collection directory (default: %(default)s)",
-    )
-    status.add_argument("--json", action="store_true")
-    status.set_defaults(func=_cmd_artwork_status)
 
     return parser
 
