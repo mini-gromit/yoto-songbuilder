@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 import os
 import tempfile
@@ -23,6 +22,7 @@ from .config import (
     YotoLimits,
 )
 from .discovery import discover_audio
+from .hashing import sha256_file
 from .probe import ProbeError, probe_audio
 from .projection import project_entries
 
@@ -53,17 +53,6 @@ CSV_COLUMNS = [
     "warnings",
     "error",
 ]
-
-
-def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        while True:
-            chunk = handle.read(chunk_size)
-            if not chunk:
-                break
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _empty_entry(relative_path: str, filename: str, extension: str) -> dict:
@@ -145,7 +134,7 @@ def _process_file(
         errors.append(f"stat failed: {exc}")
 
     try:
-        entry["sha256"] = _sha256_file(path)
+        entry["sha256"] = sha256_file(path)
     except OSError as exc:
         errors.append(f"hash failed: {exc}")
 
