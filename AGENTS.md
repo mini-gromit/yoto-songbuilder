@@ -66,6 +66,8 @@ Re-verify before final packaging.
 - `converter.py`: single-track FFmpeg conversion/copy + FFprobe validation.
 - `preparation.py`: playlist selection, preflight, safe retries, manifests.
 - `cli.py`: `inventory`, `project`, `prepare` commands.
+- `api.py`: stable public Python surface for embedding (Yoto Studio uses this);
+  keep existing names and return shapes backward compatible.
 - FFmpeg/FFprobe external tools; Python standard library and Pytest only for core.
 
 ## Mandatory Safety

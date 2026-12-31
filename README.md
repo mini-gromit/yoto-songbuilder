@@ -34,6 +34,16 @@ From official Yoto support pages (article content last updated 2026-07-20):
 
 Re-verify official Yoto limits before final packaging.
 
+## Embedding API
+
+`yoto_songbuilder.api` is the documented Python surface for host applications such as Yoto Studio. It wraps existing engine behavior without changing the CLI:
+
+- `target_profile()` / `target_audio()` - the default export profile and Yoto planning limits as plain data.
+- `probe_entry(path, root)` - probe and hash one audio file into an inventory-shaped entry (`probe_ok=False` on failure, never raises for unreadable files).
+- `classify_probe(probe)` - `(action, requires_review, warnings)` for a probe result.
+- `output_extension_for(entry)` / `output_filename(order, total, metadata, extension)` - deterministic flat-layout naming.
+- Re-exported helpers: `discover_audio`, `probe_audio`, `sha256_file`, `project_entries`, `convert_track`, `resolve_metadata`, `build_output_filename`, `sanitize_filename_component`, and the engine error classes.
+
 ## Workflow Overview
 
 ### 1. Read-only inventory
