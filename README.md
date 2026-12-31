@@ -4,6 +4,8 @@ A personal music preparation toolkit for creating a high-quality **Yoto Make You
 
 The goal is to build a curated music collection for offline listening on the Yoto Mini, with consistent audio quality for each track.
 
+> **Ecosystem note:** This repository is the independent audio engine behind **Yoto Studio**, the unified desktop application in the sibling `yoto-studio` repository. Yoto Studio drives this engine through its CLI and a stable Python interface (planned), while the engine remains fully usable on its own. Audio discovery, conversion, validation, and preparation manifests live here; track identity, projects, playlists, background jobs, and export orchestration live in `yoto-studio`. See `../yoto-studio/docs/architecture/REPOSITORY_BOUNDARIES.md` and `../yoto-studio/docs/contracts/AUDIO_CONTRACT.md`.
+
 ## Project Goals
 
 - **Music collection:** Prepare approximately 70 songs for a personalized playlist.

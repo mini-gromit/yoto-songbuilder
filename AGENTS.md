@@ -3,6 +3,32 @@
 ## Purpose
 Prepare high-quality music collections for Yoto Make Your Own cards.
 
+## Ecosystem Role
+This repository is the independent **audio engine** behind Yoto Studio. It owns
+recursive music discovery, multiple source roots, metadata extraction and
+normalization, duplicate detection, FFmpeg conversion, output organization,
+playlist audio preparation, validation manifests, and resumable processing.
+- Keep it independently usable through a stable Python interface and CLI.
+- It must not depend on `yoto-studio` or `song-sprite-gif`, and must not import
+  from them.
+- Track identity, projects, playlists, background jobs, AI configuration, and
+  export orchestration belong to `yoto-studio`; do not add them here.
+- Central architecture and contracts (sibling repository):
+  - `../yoto-studio/AGENTS.md` - primary development instructions.
+  - `../yoto-studio/docs/contracts/AUDIO_CONTRACT.md` - audio engine interface,
+    profile, manifests, layouts, and status/error mapping.
+  - `../yoto-studio/docs/contracts/TRACK_CONTRACT.md` - how audio assets map to
+    studio track identity.
+  - `../yoto-studio/docs/architecture/REPOSITORY_BOUNDARIES.md` - ownership and
+    cross-repository change protocol.
+- Relevant central skills:
+  - `../yoto-studio/skills/python-engine-development/SKILL.md`
+  - `../yoto-studio/skills/audio-library-processing/SKILL.md`
+  - `../yoto-studio/skills/integration-testing/SKILL.md`
+  - `../yoto-studio/skills/release-engineering/SKILL.md` (releases only)
+- Changing manifests, public interfaces, or shared behavior starts with the
+  contract, not the code.
+
 ## Project Configuration
 - Repository: `C:\yoto-songbuilder`
 - Read-only source: `C:\Users\Noah\Documents\Soulseek Downloads\complete`
@@ -73,8 +99,12 @@ Re-verify before final packaging.
 7. Request approval before real collection processing.
 
 ## Skills
-Project skills live in `.opencode/skills/<skill-id>/SKILL.md`, which is OpenCode's
-native project discovery path. Each skill's ID is its directory name:
+Local engine skills live in `.opencode/skills/<skill-id>/SKILL.md`, which is
+OpenCode's native project discovery path. Cross-repository skills (engine
+development, audio library processing, integration testing, release
+engineering) live in `../yoto-studio/skills/`; read the relevant ones for work
+that affects the studio contract or integration. Each skill's ID is its
+directory name:
 - `audio-preparation` - audio conversion and validation.
 - `testing-and-validation` - tests and regression checks.
 
