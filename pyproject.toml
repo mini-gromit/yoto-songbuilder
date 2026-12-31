@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "yoto-songbuilder"
-version = "0.1.0"
+version = "0.3.0"
 description = "Personal toolkit for preparing music collections for Yoto Make Your Own cards."
 requires-python = ">=3.11"
 

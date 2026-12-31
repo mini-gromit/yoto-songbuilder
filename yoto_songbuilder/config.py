@@ -9,6 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SOURCE = Path(r"C:\Users\Noah\Documents\Soulseek Downloads\complete")
 DEFAULT_OUTPUT = PROJECT_ROOT / "output"
 DEFAULT_MANIFEST_DIR = DEFAULT_OUTPUT / "manifests"
+DEFAULT_ICON_REFERENCE = Path(r"C:\Users\Noah\Documents\Soulseek Downloads\icons")
 FINAL_DESTINATION = Path(r"C:\Users\Noah\Documents\Yoto-Music")
 
 # Audio target for future conversion.

@@ -7,19 +7,10 @@ The goal is to build a curated music collection for offline listening on the Yot
 ## Project Goals
 
 - **Music collection:** Prepare approximately 70 songs for a personalized playlist.
-- **Audio quality:** Standardize compatible tracks to high-quality MP3 audio while preserving source files.
-- **Artwork:** Find existing suitable artwork where possible and create custom 16x16 pixel art when needed.
+- **Audio quality:** Standardize lossless sources to MP3 224 kbps CBR / 44.1 kHz / stereo while preserving source files and existing lossy files.
+- **Artwork:** Use legitimate existing/user-provided artwork where suitable, with validated 16x16 Yoto icons.
 - **Organization:** Keep audio, artwork, metadata, and playlist files organized.
 - **Reliability:** Validate prepared files and ensure the finished collection meets Yoto MYO requirements.
-
-## Planned Workflow
-
-1. Discover and catalog the available music files. *(Phase 1 - implemented)*
-2. Build and test the audio preparation pipeline. *(Phase 2 - pending approval)*
-3. Prepare and validate a single-track audio pilot.
-4. Process the selected music collection.
-5. Discover or create artwork for each song.
-6. Assemble and validate the final Yoto playlist.
 
 ## Configuration
 
@@ -27,26 +18,26 @@ The goal is to build a curated music collection for offline listening on the Yot
 | --- | --- |
 | Repository | `C:\yoto-songbuilder` |
 | Read-only source | `C:\Users\Noah\Documents\Soulseek Downloads\complete` |
+| Read-only icon reference | `C:\Users\Noah\Documents\Soulseek Downloads\icons` |
 | Working output | `C:\yoto-songbuilder\output\` |
+| Pilot output | `C:\yoto-songbuilder\output\pilot\` |
+| Prepared playlist output | `C:\yoto-songbuilder\output\prepared\` |
 | Final manual upload destination | `C:\Users\Noah\Documents\Yoto-Music` |
-| Audio target | MP3, 224 kbps CBR, 44.1 kHz, stereo |
+| Audio target | MP3, 224 kbps CBR, 44.1 kHz, stereo (`libmp3lame`) |
 | Soft storage ceiling | 475 MB |
 
-Yoto planning limits (re-verify before final packaging): 100 tracks, 100 MB per track, 60 minutes per track, 500 MB total, 5 hours total.
+### Verified Yoto specifications (2026-12-31)
 
-## Phase 1: Read-Only Inventory
+From official Yoto support pages (article content last updated 2026-07-20):
+- **MYO limits:** 100 tracks per card; 100 MB / 60 minutes maximum per track; 500 MB / 5 hours maximum total audio per card. ([source](https://support.yotoplay.com/en_gb/how-much-audio-fits-on-a-make-your-own-card-r1ssdFimfl))
+- **Audio formats:** Yoto accepts MP3 or AAC/M4A uploads; this project still targets MP3 for converted lossless sources. ([source](https://support.yotoplay.com/en-US/make-your-own-cards-overview-11556))
+- **Custom icons:** PNG, GIF, JPG, TIF or SVG accepted; best results with a 16x16 PNG with transparent background; avoid pure black (it does not show on the display). ([source](https://support.yotoplay.com/en_gb/how-to-add-custom-icons-to-your-yoto-cards-B1MhdKjQGg))
 
-The inventory command recursively scans the source directory without modifying it. It skips `downloading` directories, symlinks, and incomplete download suffixes, reads metadata with FFprobe, hashes files with SHA-256 to find exact duplicates and filename collisions, and projects size/duration against Yoto limits.
+Re-verify official Yoto limits before final packaging.
 
-Classification:
-- **Lossless** (`convert_lossless`): future conversion candidate (encoded at 224 kbps CBR in a later phase).
-- **Lossy matching target** (`passthrough`): preserved unchanged.
-- **Lossy differing from target** (`review_lossy_mismatch`): preserved without re-encoding and flagged for compatibility review.
-- **Probe failure** (`probe_failed`): corrupt, empty, or unreadable audio candidates are reported explicitly.
+## Workflow Overview
 
-### Usage
-
-Run from `C:\yoto-songbuilder`:
+### 1. Read-only inventory
 
 ```powershell
 # Default dry-run: report only, no files written
@@ -54,34 +45,125 @@ python -m yoto_songbuilder inventory --dry-run
 
 # Write output\manifests\inventory.json and inventory.csv
 python -m yoto_songbuilder inventory --write-manifests
-
-# Re-run and explicitly replace existing manifests
-python -m yoto_songbuilder inventory --write-manifests --force
-
-# Project a selected playlist from a saved manifest
-python -m yoto_songbuilder project --playlist selected.txt
-
-# Run automated tests with synthetic fixtures
-pytest
 ```
 
-A playlist file is a plain text list of source-relative paths (one per line, `#` comments allowed), for example:
+The inventory scans the source recursively, skips `downloading`, symlinks, and incomplete suffixes, captures FFprobe metadata, SHA-256 hashes for exact duplicates, filename collisions, and lossless/lossy classification:
+- `convert_lossless`: lossless source, future conversion candidate.
+- `passthrough`: lossy source matching MP3 224 kbps / 44.1 kHz / stereo.
+- `review_lossy_mismatch`: lossy source that differs from the target; never re-encoded, flagged for review.
+- `probe_failed`: corrupt/empty/unreadable candidate, reported explicitly.
+
+Current real inventory: 49 audio files (35 FLAC, 13 MP3, 1 AAC/M4A), no duplicates or collisions. All 49 project to 303.84 MB / 2.794 h, within limits.
+
+### 2. Playlist selection and projection
+
+A playlist is a plain text file of source-relative paths in playback order (one per line, blank lines and `#` comments ignored). Create it explicitly — the tool does not choose songs:
 
 ```text
 artist/album/song.flac
 artist/album/another.mp3
 ```
 
-## Output Layout
-
-```text
-output/
-  manifests/
-    inventory.json    # full entries, duplicates, collisions, warnings, projections
-    inventory.csv     # flat per-file spreadsheet
+```powershell
+python -m yoto_songbuilder project --playlist selected.txt
+python -m yoto_songbuilder project --playlist selected.txt --exclude "artist/album/another.mp3" --json
 ```
 
-Source files are never written to. Audio conversion is not implemented yet; Phase 2 requires explicit approval.
+Missing paths are reported as errors (a missing-track report) and nothing is converted until the playlist resolves cleanly. Duplicate paths and duplicate content (same SHA-256) are rejected.
+
+### 3. Pilot (single track)
+
+```powershell
+python -m yoto_songbuilder prepare --track "andreas/Cruel Sun (1992)/Rusted Root - Cruel Sun - 02 - Send Me On My Way.flac" --dry-run
+python -m yoto_songbuilder prepare --track "<approved-relative-path>" --execute
+```
+
+Default `prepare` mode is dry-run; `--execute` performs the conversion/copy into `output\pilot\`. Real pilot execution requires explicit approval of the specific track.
+
+### 4. Playlist preparation
+
+```powershell
+python -m yoto_songbuilder prepare --playlist selected.txt --dry-run
+python -m yoto_songbuilder prepare --playlist selected.txt --execute
+```
+
+Options:
+- `--output-dir PATH`: defaults to `output\prepared` for playlists and `output\pilot` for `--track`.
+- `--exclude RELPATH` (repeatable): remove selected tracks from the playlist.
+- `--include-flagged`: allow flagged lossy tracks to be copied unchanged (byte-for-byte passthrough; never transcoded).
+- `--force`: explicitly allow replacing existing generated outputs in that output directory (same selection only; different selections require a fresh output directory).
+- `--missing-report PATH`: write a JSON selection/missing-track/duplicate report (including during dry-run); refuses overwrite without `--force`.
+- `--ffmpeg PATH`, `--ffprobe PATH`, `--conversion-timeout SECONDS`, `--probe-timeout SECONDS`.
+
+Preparation behavior:
+- Lossless sources are encoded with FFmpeg/libmp3lame to MP3 224 kbps CBR, 44.1 kHz stereo.
+- Existing lossy sources are copied byte-for-byte without re-encoding; flagged lossy tracks block preparation unless `--include-flagged` is passed.
+- Metadata title/artist/album is cleaned and preserved; missing title falls back to the filename stem.
+- Outputs receive deterministic numbered filenames: `audio\01 - Title - Artist.mp3`.
+- Each output is written to a temporary file, validated with FFprobe (codec, bitrate, sample rate, channels, duration, metadata; copied files also checked by SHA-256), then atomically promoted.
+- Reruns validate and skip already-prepared outputs recorded in `preparation.json`; conflicting user files are never overwritten.
+- Yoto limits (100 tracks, 100 MB and 60 min per track, 500 MB and 5 h total) are enforced before execution and reported after execution.
+- Missing tracks, duplicate paths/content, flagged tracks, limit violations, and output conflicts abort preflight before any file is written.
+
+Output layout:
+
+```text
+output\prepared\
+  audio\
+    01 - Title - Artist.mp3
+    02 - ...
+  preparation.json    # full plan/results, sources, formats, validation, limits
+  preparation.csv     # flat human-readable spreadsheet
+  artwork\
+    artwork.json
+    artwork.csv
+    playlist.png      # if associated
+    icons\
+      01.png
+      02.png
+```
+
+### 5. Artwork and finishing
+
+Artwork must be chosen/associated explicitly; the tool does not automatically assign uncertain matches. The reference directory `C:\Users\Noah\Documents\Soulseek Downloads\icons` is read-only; a bare filename such as `001.png` given to `artwork set --image` resolves against that reference directory.
+
+```powershell
+# Validate one image
+python -m yoto_songbuilder artwork validate "C:\Users\Noah\Documents\Soulseek Downloads\icons\001.png"
+
+# Inspect the read-only reference folder
+python -m yoto_songbuilder artwork reference
+
+# Associate playlist artwork and per-track icons (order number or source path)
+python -m yoto_songbuilder artwork set --playlist --image 001.png --source "Soulseek icons reference" --license "unspecified"
+python -m yoto_songbuilder artwork set --track 1 --image 001.png --source "Soulseek icons reference" --license "unspecified"
+python -m yoto_songbuilder artwork set --track "artist/album/song.flac" --image "C:\path\to\icon.png"
+
+# Check coverage/validity (exit code 0 only when playlist + all tracks are associated)
+python -m yoto_songbuilder artwork status
+```
+
+`artwork set` validates the file, copies it into `output\prepared\artwork\`, and records source/license/validation in `artwork.json` and `artwork.csv`. Existing associations are not overwritten without `--force`. Artwork binaries and all outputs are gitignored.
+
+## Uploading the Finished Card
+
+1. Run `artwork status` until it reports `complete=YES`.
+2. Review `output\prepared\preparation.json` (formats, limits, warnings) and `artwork\artwork.json`.
+3. Optionally copy `output\prepared\` to `C:\Users\Noah\Documents\Yoto-Music` as your final archive/upload staging folder.
+4. On a computer, sign in at <https://my.yotoplay.com/my-cards> with the same email as the Yoto app.
+5. Select **New Playlist → Make New**, and upload the numbered files from `output\prepared\audio\` **in order** (01, 02, ...). Give the playlist a name.
+6. Use the artist-palette icon next to each track to upload/select the matching icon from `output\prepared\artwork\icons\01.png` etc. (and the playlist artwork if desired). Tap **Save**.
+7. In the Yoto app, open the new playlist → three-dot menu → **Link to a Card**, insert the blank Make Your Own card into the player, and confirm **Link**. Reinsert the card to play.
+
+Source: [How to add your own MP3 files to a Yoto card](https://support.yotoplay.com/en_gb/how-to-add-your-own-mp3-files-to-a-yoto-card-rJl2utiQfe) and [How to add custom icons](https://support.yotoplay.com/en_gb/how-to-add-custom-icons-to-your-yoto-cards-B1MhdKjQGg).
+
+## Status and Remaining Blockers
+
+- **Phase 1 inventory:** complete; manifests generated in `output\manifests\`.
+- **Phase 2 conversion engine:** complete and tested.
+- **Phase 3 pilot:** workflow implemented and tested; real pilot **not executed** pending approval of the proposed lossless track.
+- **Phase 4 playlist preparation:** implemented and tested; **no explicit playlist supplied**. The source currently has 49 audio files versus the ~70-song target; do not invent missing tracks. A playlist listing missing songs will produce a missing-track report.
+- **Phase 5 artwork:** validation/association implemented and tested; reference directory has 10 PNGs (read-only). No real artwork associations performed yet because no prepared playlist exists.
 
 ## Technology
 
@@ -89,7 +171,3 @@ Source files are never written to. Audio conversion is not implemented yet; Phas
 - FFmpeg / FFprobe
 - Pytest
 - JSON and CSV manifests
-
-## Status
-
-**Phase 1 complete** - read-only inventory, manifests, and Yoto limit projections implemented and tested. Phase 2 (audio conversion) not started.

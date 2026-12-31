@@ -6,46 +6,65 @@ Prepare high-quality music collections for Yoto Make Your Own cards.
 ## Project Configuration
 - Repository: `C:\yoto-songbuilder`
 - Read-only source: `C:\Users\Noah\Documents\Soulseek Downloads\complete`
-- Working output: `C:\yoto-songbuilder\output\` (manifests in `output\manifests\`)
+- Read-only icon reference: `C:\Users\Noah\Documents\Soulseek Downloads\icons`
+- Working output: `C:\yoto-songbuilder\output\`
+  - Inventory manifests: `output\manifests\`
+  - Pilot output: `output\pilot\`
+  - Playlist output: `output\prepared\` (upload-ready audio + manifests + artwork)
 - Final manual upload destination: `C:\Users\Noah\Documents\Yoto-Music`
 - Target: Approximately 70 songs.
-- Audio target: MP3, 224 kbps CBR, 44.1 kHz stereo.
+- Audio target: MP3, 224 kbps CBR, 44.1 kHz stereo (`libmp3lame`).
 - Soft storage ceiling: 475 MB (decimal MB).
-- Yoto planning limits: 100 tracks, 100 MB per track, 60 minutes per track,
-  500 MB total, 5 hours total. Re-verify official Yoto limits before final
-  packaging.
+
+## Verified Yoto Specifications (2026-12-31)
+Official Yoto support pages (content last updated 2026-07-20):
+- MYO limits: 100 tracks per card; 100 MB / 60 minutes maximum per track;
+  500 MB / 5 hours maximum total audio per card.
+  Source: https://support.yotoplay.com/en_gb/how-much-audio-fits-on-a-make-your-own-card-r1ssdFimfl
+- Supported audio upload formats: MP3 or AAC/M4A. Our target remains MP3.
+  Source: https://support.yotoplay.com/en-US/make-your-own-cards-overview-11556
+- Custom icons: PNG, GIF, JPG, TIF or SVG accepted; best results with a 16x16
+  PNG with transparent background; avoid pure black (not shown on display).
+  Source: https://support.yotoplay.com/en_gb/how-to-add-custom-icons-to-your-yoto-cards-B1MhdKjQGg
+Re-verify before final packaging.
 
 ## Audio Policy
-- Original downloads are read-only and are never processed from `downloading`.
-- Future conversion encodes lossless sources only.
-- Lossy sources that match the target may pass through unchanged.
-- Lossy sources that do not match the target are preserved without re-encoding
-  and flagged in manifests for compatibility review. Never silently transcode
-  lossy sources.
+- Original downloads are read-only; never access sibling `downloading`.
+- Icon reference directory is read-only; use only for artwork reference/copying.
+- Only lossless sources are encoded (to MP3 224 kbps CBR, 44.1 kHz stereo).
+- Existing lossy sources are never re-encoded: matching tracks pass through;
+  non-matching lossy tracks are flagged for review and copied byte-for-byte
+  only when `--include-flagged` is given explicitly.
+- Preserve/normalize title, artist, and album metadata; fall back to filename
+  for missing titles.
 
 ## Architecture
 - Python package `yoto_songbuilder` with CLI (`python -m yoto_songbuilder`).
-- FFmpeg and FFprobe.
-- Pytest.
-- Modular audio, artwork, and packaging components.
-- JSON and CSV manifests.
+- `discovery.py`/`probe.py`/`inventory.py`: read-only inventory and manifests.
+- `projection.py`/`playlist.py`: Yoto limit checks and playlist parsing.
+- `converter.py`: single-track FFmpeg conversion/copy + FFprobe validation.
+- `preparation.py`: playlist selection, preflight, safe retries, manifests.
+- `artwork.py`: artwork validation and association manifests.
+- `cli.py`: `inventory`, `project`, `prepare`, `artwork` commands.
+- FFmpeg/FFprobe external tools; Python standard library and Pytest only.
 
 ## Mandatory Safety
-- Original downloads are read-only.
-- Never delete, move, rename, or modify source files.
+- Original downloads and icon reference files are read-only.
+- Never delete, move, rename, or modify source or reference files.
 - Never overwrite existing output without approval (`--force` is explicit).
 - Never process incomplete downloads.
-- Use temporary outputs and validate before promotion.
-- Default to dry-run for new processing operations.
+- Conversion and copy write to temporary files, validate, then promote atomically.
+- Default to dry-run for processing operations (`prepare` requires `--execute`).
+- Do not arbitrarily choose songs; the user supplies the playlist/order.
+- Do not run real conversions/pilot without approval of the specific track.
 
 ## Security
 - Never commit audio, artwork, credentials, output files, logs, or local
   configuration. `.gitignore` is the backstop; keep secrets out of the repo.
 
 ## Engineering Standards
-- Test substantial changes.
-- Use fixtures for automated tests (synthetic media in temporary directories).
-- Handle failures explicitly.
+- Test substantial changes with synthetic fixtures in temporary directories.
+- Handle failures explicitly; never silently transcode or skip errors.
 - Avoid unnecessary dependencies and abstractions.
 - Keep documentation current.
 - Never claim tests passed without executing them.
@@ -73,11 +92,13 @@ Other agents (e.g. Kimi Code, Claude Code) may not discover `.opencode/skills`
 automatically. If you switch agents, verify its skill convention and add a
 compatibility path/config pointing at this folder rather than duplicating skills.
 
-## Current Priority
-1. ~~Foundation and read-only inventory (Phase 1)~~ Complete.
-2. Audio conversion pipeline (Phase 2) - requires explicit approval.
-3. Single-track pilot - requires explicit approval.
-4. Full collection selection and preparation.
-5. Existing artwork discovery.
-6. Custom artwork automation.
-7. Playlist packaging.
+## Current Status
+- Phase 1 inventory: complete (real source: 49 audio files, 35 lossless FLAC,
+  13 MP3, 1 AAC/M4A; 0 duplicates/collisions; all 49 fit 475 MB projection).
+- Phase 2 conversion engine: complete and tested.
+- Phase 3 pilot workflow: implemented and tested; real pilot NOT executed,
+  awaiting approval of the proposed lossless track.
+- Phase 4 playlist preparation: implemented and tested; no explicit user
+  playlist provided yet (source has 49 tracks vs ~70 target; do not invent).
+- Phase 5 artwork: validation/association implemented and tested; icon reference
+  inspected read-only (10 PNGs). No real artwork associations done yet.

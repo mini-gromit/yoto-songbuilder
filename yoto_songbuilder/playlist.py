@@ -5,11 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 
 
-def _normalize_playlist_path(value: str) -> str:
+def normalize_playlist_path(value: str) -> str:
     normalized = value.strip().replace("\\", "/")
     while normalized.startswith("./"):
         normalized = normalized[2:]
     return normalized
+
+
+_normalize_playlist_path = normalize_playlist_path
 
 
 def load_playlist(
